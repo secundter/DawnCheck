@@ -1,12 +1,13 @@
 """DawnCheck external acceptance suite. Python 3.10+, standard library only.
 
 python benchmark.py generate
-python benchmark.py verify results.json
+python benchmark.py verify < results.json
 python benchmark.py selftest
 
 Only pass benchmark/docs to the scanner. The expected answers live outside
 the input tree. Use a fresh directory to avoid overwriting any work.
 """
+import sys
 import argparse
 import json
 from pathlib import Path
@@ -72,7 +73,6 @@ def selftest():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("generate", "verify", "selftest"))
-    parser.add_argument("result", nargs="?", type=Path)
     args = parser.parse_args()
     root = Path("benchmark")
     if args.action == "generate":
@@ -80,12 +80,10 @@ def main():
         print("Generated 240 cases in benchmark/docs")
     elif args.action == "selftest":
         selftest()
-    elif args.result:
-        verify(json.loads(args.result.read_text(encoding="utf-8")),
+    else:
+        verify(json.load(sys.stdin),
                json.loads((root / "oracle.json").read_text(encoding="utf-8")))
         print("All 240 decisions verified")
-    else:
-        parser.error("Supply a results file")
 
 
 if __name__ == "__main__":
